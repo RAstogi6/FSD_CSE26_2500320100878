@@ -47,11 +47,15 @@
 - **Post / Edit / Delete Jobs** strictly scoped to the logged-in recruiter (`recruiterId`). Newly posted jobs immediately appear on the **Home Page**, **Find Jobs**, and **Student Dashboard**.
 - **Candidate Applications Table** with **View Resume** preview modal and **Shortlist** / **Reject** actions that update the student's **My Applications** view live.
 
-### 5. Backend Scaffold (Ready for Parts 6–10)
-- Express server with CORS, JSON parsing, `/api/health` endpoint, and error middleware.
-- Mongoose schemas: `User`, `Job`, and `Application`.
-- JWT auth & role-authorization middleware placeholders (`protect`, `authorize`).
-- Route and controller modules for `/api/auth`, `/api/jobs`, and `/api/applications`.
+### 5. Backend REST API (`backend/`)
+- Express app separated into `app.js` (reusable in tests) and `server.js` (entrypoint), with CORS, 1 MB JSON limits, `/api/health` endpoint, and Mongoose/JWT/JSON error mapping.
+- Mongoose schemas: `User` (with email format, length, and role enum validation), `Job`, and `Application` (unique `(job, student)` index).
+- JWT `protect` and role `authorize` middleware validating `JWT_SECRET` presence and decoded token payloads.
+- Full controllers for:
+  - **Auth (`/api/auth`)**: `POST /register`, `POST /login`, `GET /me`, `PUT /me` (with `bcryptjs` hashing and allow-listed profile updates).
+  - **Jobs (`/api/jobs`)**: `GET /` (safe regex filters for `q`, `location`, `type`, `status`), `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id` (recruiter ownership checks + cascading application cleanup).
+  - **Applications (`/api/applications`)**: `POST /` (active-job & duplicate checks), `GET /mine`, `GET /recruiter`, `PATCH /:id/status` (status enum & recruiter ownership checks).
+- Unit tests using Node's built-in test runner (`node --test`).
 
 ---
 
@@ -220,7 +224,7 @@ To build for production:
 npm run build
 ```
 
-### 3. Run the Backend Scaffold (Optional in Parts 1–5)
+### 3. Run the Backend API & Tests
 ```bash
 cd backend
 npm install
@@ -228,6 +232,12 @@ copy .env.example .env    # On macOS/Linux: cp .env.example .env
 npm run dev
 ```
 Verify the health endpoint at **http://localhost:5000/api/health**.
+
+Run unit tests (no extra test framework dependencies required):
+```bash
+cd backend
+npm test
+```
 
 ---
 
