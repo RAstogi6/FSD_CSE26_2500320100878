@@ -163,17 +163,25 @@ function AppDataProvider({ children }) {
 
   const isJobSaved = (jobId) => savedJobIds.includes(jobId);
 
+  const normalizeSkills = (skills) => {
+    if (Array.isArray(skills)) {
+      return skills.map((s) => (typeof s === 'string' ? s.trim() : '')).filter(Boolean);
+    }
+    if (typeof skills === 'string') {
+      return skills
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    return [];
+  };
+
   // Recruiter Job CRUD (ownership strictly scoped to currentUser.id)
   const addJob = (jobData) => {
     const newJob = {
       id: `job-${Date.now()}`,
       ...jobData,
-      skills: Array.isArray(jobData.skills)
-        ? jobData.skills
-        : jobData.skills
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
+      skills: normalizeSkills(jobData.skills),
       postedDate: new Date().toISOString().split('T')[0],
       status: 'Active',
       recruiterId: currentUser?.id,
@@ -190,12 +198,7 @@ function AppDataProvider({ children }) {
       return;
     }
 
-    const normalizedSkills = Array.isArray(jobData.skills)
-      ? jobData.skills
-      : jobData.skills
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean);
+    const normalizedSkills = normalizeSkills(jobData.skills);
 
     setJobs((prev) =>
       prev.map((job) =>
@@ -225,6 +228,24 @@ function AppDataProvider({ children }) {
   };
 
   const updateApplicationStatus = (applicationId, newStatus) => {
+    const allowedStatuses = ['Pending', 'Shortlisted', 'Rejected'];
+    if (!allowedStatuses.includes(newStatus)) {
+      showToast('Invalid application status.', 'error');
+      return;
+    }
+
+    const application = applications.find((app) => app.id === applicationId);
+    if (!application) {
+      showToast('Application not found.', 'error');
+      return;
+    }
+
+    const job = jobs.find((j) => j.id === application.jobId);
+    if (!currentUser || currentUser.role !== 'recruiter' || job?.recruiterId !== currentUser.id) {
+      showToast('You can only update applications for your own job postings.', 'error');
+      return;
+    }
+
     setApplications((prev) =>
       prev.map((app) =>
         app.id === applicationId ? { ...app, status: newStatus } : app
