@@ -21,6 +21,7 @@ import { useApp } from '../context/AppContext';
 import DashboardSidebar from '../components/DashboardSidebar';
 import StatusBadge from '../components/StatusBadge';
 import JobModal from '../components/JobModal';
+import { getInitials } from '../utils/formatters';
 
 const SECTION_META = {
   dashboard: {
@@ -215,12 +216,7 @@ export default function RecruiterDashboard({ initialTab = 'dashboard' }) {
     }
   };
 
-  const initials = (currentUser?.companyName || currentUser?.name || 'RC')
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = getInitials(currentUser?.companyName || currentUser?.name, 'RC');
 
   const meta = SECTION_META[activeTab] || SECTION_META.dashboard;
 

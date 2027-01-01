@@ -23,6 +23,7 @@ import DashboardSidebar from '../components/DashboardSidebar';
 import JobCard from '../components/JobCard';
 import JobModal from '../components/JobModal';
 import StatusBadge from '../components/StatusBadge';
+import { getInitials } from '../utils/formatters';
 
 const SECTION_META = {
   dashboard: {
@@ -165,12 +166,7 @@ export default function StudentDashboard({ initialTab = 'dashboard' }) {
     e.target.value = '';
   };
 
-  const initials = (currentUser?.name || 'ST')
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = getInitials(currentUser?.name, 'ST');
 
   const meta = SECTION_META[activeTab] || SECTION_META.dashboard;
 

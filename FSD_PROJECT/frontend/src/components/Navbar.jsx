@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Briefcase, Menu, X, LogOut, LayoutDashboard } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { getInitials } from '../utils/formatters';
 
 export default function Navbar() {
   const { currentUser, isAuthenticated, logout } = useApp();
@@ -12,14 +13,7 @@ export default function Navbar() {
   const dashboardPath = isRecruiter ? '/recruiter/dashboard' : '/student/dashboard';
   const dashboardLabel = isRecruiter ? 'Recruiter Dashboard' : 'Student Dashboard';
 
-  const initials = currentUser?.name
-    ? currentUser.name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .slice(0, 2)
-        .toUpperCase()
-    : 'CC';
+  const initials = getInitials(currentUser?.name, 'CC');
 
   const handleLogout = () => {
     logout();

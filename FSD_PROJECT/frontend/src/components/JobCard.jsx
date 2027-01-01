@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, IndianRupee, Clock, Bookmark, CheckCircle2 } from 'lucide-react';
 import StatusBadge from './StatusBadge';
+import { getInitials } from '../utils/formatters';
 
 export default function JobCard({
   job,
@@ -11,12 +12,14 @@ export default function JobCard({
   saved = false,
   showSave = true,
 }) {
-  const initials = job.company
-    .split(' ')
-    .map((word) => word[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = getInitials(job.company, 'CO');
+
+  const handleTitleKeyDown = (e) => {
+    if (onView && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      onView(job);
+    }
+  };
 
   return (
     <article className="job-card">
@@ -24,7 +27,13 @@ export default function JobCard({
         <div className="job-company-wrap">
           <div className="job-logo">{initials}</div>
           <div>
-            <h3 className="job-title" onClick={() => onView?.(job)}>
+            <h3
+              className="job-title"
+              onClick={() => onView?.(job)}
+              onKeyDown={handleTitleKeyDown}
+              role={onView ? 'button' : undefined}
+              tabIndex={onView ? 0 : undefined}
+            >
               {job.title}
             </h3>
             <p className="job-company">{job.company}</p>
