@@ -1,28 +1,34 @@
 import mongoose from 'mongoose';
+import { EMAIL_REGEX, ALLOWED_ROLES } from '../utils/validation.js';
 
 const userSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: true,
+      required: [true, 'Name is required.'],
       trim: true,
+      maxlength: 120,
     },
     email: {
       type: String,
-      required: true,
+      required: [true, 'Email is required.'],
       unique: true,
       lowercase: true,
       trim: true,
+      match: [EMAIL_REGEX, 'Please provide a valid email address.'],
     },
     password: {
       type: String,
-      required: true,
-      minlength: 6,
+      required: [true, 'Password is required.'],
+      minlength: [6, 'Password must be at least 6 characters.'],
       select: false,
     },
     role: {
       type: String,
-      enum: ['student', 'recruiter'],
+      enum: {
+        values: ALLOWED_ROLES,
+        message: 'Role must be either student or recruiter.',
+      },
       required: true,
     },
     // Student-specific fields
