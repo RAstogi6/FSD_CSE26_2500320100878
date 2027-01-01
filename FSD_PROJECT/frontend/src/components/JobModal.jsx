@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, MapPin, IndianRupee, Briefcase, Calendar, CheckCircle2, Bookmark } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 
@@ -11,15 +11,37 @@ export default function JobModal({
   saved = false,
   readOnly = false,
 }) {
+  useEffect(() => {
+    if (!job || !onClose) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [job, onClose]);
+
   if (!job) return null;
 
+  const titleId = `job-modal-title-${job.id || 'detail'}`;
+
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+    <div
+      className="modal-backdrop"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+    >
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
             <StatusBadge status={job.type} />
-            <h2 style={{ marginTop: 10, color: 'var(--primary)', fontSize: '1.35rem' }}>
+            <h2
+              id={titleId}
+              style={{ marginTop: 10, color: 'var(--primary)', fontSize: '1.35rem' }}
+            >
               {job.title}
             </h2>
             <p style={{ color: 'var(--text-muted)', fontWeight: 500 }}>{job.company}</p>
