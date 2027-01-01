@@ -128,11 +128,12 @@ export function AuthProvider({ children }) {
   };
 
   const updateProfile = (updates) => {
-    if (!currentUser) return;
-    const updatedUser = { ...currentUser, ...updates };
+    if (!currentUser || !updates || typeof updates !== 'object') return;
+    const { id: _id, role: _role, password: _password, ...safeUpdates } = updates;
+    const updatedUser = { ...currentUser, ...safeUpdates };
     setCurrentUser(updatedUser);
     setUsers((prev) =>
-      prev.map((u) => (u.id === currentUser.id ? { ...u, ...updates } : u))
+      prev.map((u) => (u.id === currentUser.id ? { ...u, ...safeUpdates } : u))
     );
   };
 
