@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   Eye,
@@ -25,6 +25,15 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [statusMessage, setStatusMessage] = useState(null);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const validate = () => {
     const next = {};
@@ -53,10 +62,18 @@ export default function LoginPage() {
       return;
     }
 
-    setStatusMessage({ type: 'success', text: 'Login successful! Redirecting to dashboard...' });
-    const destination =
+    setStatusMessage({ type: 'success', text: 'Login successful! Redirecting...' });
+    const defaultDestination =
       role === 'recruiter' ? '/recruiter/dashboard' : '/student/dashboard';
-    setTimeout(() => navigate(destination), 450);
+    const fromPath = location.state?.from;
+    const isSafeRedirect =
+      typeof fromPath === 'string' &&
+      fromPath.startsWith('/') &&
+      !fromPath.startsWith('//') &&
+      ((role === 'student' && !fromPath.startsWith('/recruiter')) ||
+        (role === 'recruiter' && !fromPath.startsWith('/student')));
+    const destination = isSafeRedirect ? fromPath : defaultDestination;
+    redirectTimerRef.current = setTimeout(() => navigate(destination, { replace: true }), 450);
   };
 
   const fillDemo = (demoRole) => {
