@@ -7,9 +7,25 @@ export const protect = (req, res, next) => {
     return next(new Error('Not authorized, token missing'));
   }
 
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    res.status(500);
+    return next(new Error('Server authentication secret is not configured'));
+  }
+
   try {
-    const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      res.status(401);
+      return next(new Error('Not authorized, token missing'));
+    }
+
+    const decoded = jwt.verify(token, secret);
+    if (!decoded?.id || !decoded?.role) {
+      res.status(401);
+      return next(new Error('Not authorized, invalid token payload'));
+    }
+
     req.user = decoded;
     next();
   } catch {
