@@ -1,6 +1,6 @@
 # Full Stack Development Workshop I
 
-**Pratha Kaushik** · B.Tech Computer Science and Engineering  
+**Puneet Rastogi** · B.Tech Computer Science and Engineering  
 ABES Engineering College · Semester III · 25VA351
 
 [**View Mongo DB certificate (PDF)**](Certificates/Pratha_Kaushik_MongoDB.pdf) · Issued by Unstop
